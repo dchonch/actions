@@ -11,7 +11,7 @@ Shared reusable GitHub Actions workflows. Update action versions here once — a
 | [`lint-yaml.yml`](.github/workflows/lint-yaml.yml) | yamllint | `config` (string) |
 | [`lint-markdown.yml`](.github/workflows/lint-markdown.yml) | markdownlint-cli2 | `glob` (string) |
 | [`lint-awesome.yml`](.github/workflows/lint-awesome.yml) | awesome-lint | — |
-| [`stale.yml`](.github/workflows/stale.yml) | actions/stale | `days-before-stale` (number), `days-before-close` (number), `exempt-labels` (string) |
+| [`stale.yml`](.github/workflows/stale.yml) | actions/stale (issues only by default) | `days-before-stale` (number), `days-before-close` (number), `exempt-labels` (string), `include-prs` (bool) |
 | [`label.yml`](.github/workflows/label.yml) | actions/labeler | `config` (string), `sync-labels` (bool) |
 
 ## Usage
@@ -87,6 +87,11 @@ jobs:
 ```
 
 ### Stale issues and pull requests
+
+Flags only issues by default. Pull requests are skipped, because closing a
+Renovate or Dependabot PR makes the bot skip that update. Pass
+`include-prs: true` to flag PRs too; PRs labelled `pinned`, `security` or
+`dependencies` stay exempt.
 
 ```yaml
 on:

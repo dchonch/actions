@@ -1,6 +1,9 @@
 ---
 # Reusable stale issue and pull request workflow.
-# Call from any repo:
+# By default only issues are flagged. Pull requests are left alone, because
+# closing a Renovate or Dependabot PR makes the bot skip that update.
+#
+# Call from any repo, once a week:
 #
 #   on:
 #     schedule:
@@ -14,7 +17,7 @@
 #         issues: write
 #         pull-requests: write
 #
-# To tune the timings or exempt labels:
+# To tune the timings, exempt labels, or also flag pull requests:
 #
 #   jobs:
 #     stale:
@@ -22,7 +25,8 @@
 #       with:
 #         days-before-stale: 30
 #         days-before-close: 14
-#         exempt-labels: "pinned,security"
+#         exempt-labels: "pinned,security,dependencies"
+#         include-prs: true
 #       permissions:
 #         issues: write
 #         pull-requests: write
@@ -43,7 +47,11 @@ on:
       exempt-labels:
         description: "Comma-separated labels that exempt issues and PRs from being marked stale"
         type: string
-        default: "pinned,security"
+        default: "pinned,security,dependencies"
+      include-prs:
+        description: "Also flag and close pull requests (off by default so bot dependency PRs are never closed)"
+        type: boolean
+        default: false
 
 jobs:
   stale:
@@ -58,6 +66,8 @@ jobs:
         with:
           days-before-stale: ${{ inputs.days-before-stale }}
           days-before-close: ${{ inputs.days-before-close }}
+          days-before-pr-stale: ${{ inputs.include-prs && inputs.days-before-stale || -1 }}
+          days-before-pr-close: ${{ inputs.include-prs && inputs.days-before-close || -1 }}
           exempt-issue-labels: ${{ inputs.exempt-labels }}
           exempt-pr-labels: ${{ inputs.exempt-labels }}
           stale-issue-label: stale
